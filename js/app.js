@@ -1,8 +1,54 @@
 const App = (() => {
+  const ADMIN_ID = 'admin';
+  const ADMIN_PASS = '300890';
   const INTRADAY_SECONDS = 180; // 3-minute fast intraday session
+
+  const GUIDE_CARDS = [
+    {
+      title: '1. Global & Indian Exchanges',
+      text: 'Switch between India (NSE/BSE), Nasdaq, NYSE, Shanghai, JPX Tokyo, and Euronext to see how different sectors react to news and volatility.'
+    },
+    {
+      title: '2. Delivery vs. Intraday',
+      text: 'Delivery lets you hold positions across ticks/sessions; Intraday runs a timed fast-paced session and auto/manual squares-off positions before session close.'
+    },
+    {
+      title: '3. Past, Present & Future',
+      text: 'Inspect any stock’s past crash/rally behavior, current live catalysts, and educational future scenarios (bull vs. crash case & key risks) before placing an order.'
+    },
+    {
+      title: '4. Market Crashes & Admin Demo',
+      text: 'Sudden shocks can drop prices sharply. Authorized admins can use the crown button (👑) to toggle Unlimited Cash mode for demonstrations.'
+    }
+  ];
+
+  const TRADING_RULES = [
+    {
+      title: 'Rule 1: Never Go All-In on One Stock',
+      text: 'Keep cash reserves and spread capital across different stocks or exchanges so a single company drop or market crash does not wipe out your portfolio.'
+    },
+    {
+      title: 'Rule 2: Understand Volatility Before Buying',
+      text: 'High-volatility stocks move faster up and down—great for active practice, but riskier if you buy late during a spike. Check Past & Present tabs first.'
+    },
+    {
+      title: 'Rule 3: Avoid Panic Selling on Red Ticks',
+      text: 'Temporary dips and crash alerts test emotions. Decide your plan beforehand instead of selling blindly out of fear or chasing hype at the top.'
+    },
+    {
+      title: 'Rule 4: Respect Intraday Timers & Square-Off',
+      text: 'In Intraday mode, prices swing faster and open intraday positions must be squared-off before the session ends so you lock in your virtual result cleanly.'
+    },
+    {
+      title: 'Rule 5: Past Performance Is Not a Guarantee',
+      text: 'Past charts and historical behavior help you read trends and stress risk, while Future Outlook is an educational scenario guide—not guaranteed prediction.'
+    }
+  ];
+
   let tickTimer = null;
   let intradayTimer = null;
   let intradaySecLeft = INTRADAY_SECONDS;
+  let activeLearnTab = 'guide';
 
   function init() {
     bindExchangeTabs();
@@ -12,6 +58,7 @@ const App = (() => {
     renderInspector();
     renderPortfolio();
     updateWisdomBanner();
+    switchLearnTab('guide');
 
     tickTimer = setInterval(() => {
       MarketEngine.tickPrices(1);
@@ -44,15 +91,64 @@ const App = (() => {
     syncHeader();
   }
 
-  function toggleAdminMode() {
-    const isAdmin = MarketState.toggleAdmin();
-    MarketAudio.alert();
-    syncHeader();
-    renderPortfolio();
-    updateOrderEstimate();
-    alert(isAdmin
-      ? '👑 Admin Demo Mode ON: Unlimited Virtual Cash activated!'
-      : 'Admin Mode OFF: Returned to standard player wallet.');
+  function handleAdminButtonClick() {
+    const st = MarketState.get();
+    if (st.isAdmin) {
+      MarketState.toggleAdmin();
+      MarketAudio.alert();
+      syncHeader();
+      renderPortfolio();
+      updateOrderEstimate();
+      alert('Admin Mode OFF: Returned to standard player wallet.');
+      return;
+    }
+
+    document.getElementById('adminIdInput').value = '';
+    document.getElementById('adminPassInput').value = '';
+    document.getElementById('adminLoginError').textContent = '';
+    openModal('adminLoginModal');
+  }
+
+  function submitAdminLogin(e) {
+    e.preventDefault();
+    const idVal = document.getElementById('adminIdInput').value.trim();
+    const passVal = document.getElementById('adminPassInput').value.trim();
+    const errEl = document.getElementById('adminLoginError');
+
+    if (idVal === ADMIN_ID && passVal === ADMIN_PASS) {
+      if (!MarketState.get().isAdmin) {
+        MarketState.toggleAdmin();
+      }
+      closeModal('adminLoginModal');
+      MarketAudio.buy();
+      syncHeader();
+      renderPortfolio();
+      updateOrderEstimate();
+      alert('👑 Admin Mode Unlocked! Unlimited Virtual Cash activated.');
+    } else {
+      errEl.textContent = 'Invalid Admin ID or Password.';
+      MarketAudio.crash();
+    }
+  }
+
+  function switchLearnTab(tab) {
+    activeLearnTab = tab === 'rules' ? 'rules' : 'guide';
+    const isRules = activeLearnTab === 'rules';
+    const guideBtn = document.getElementById('tabGuide');
+    const rulesBtn = document.getElementById('tabTradingRules');
+    const bodyEl = document.getElementById('learnTabBody');
+
+    if (guideBtn) guideBtn.classList.toggle('active', !isRules);
+    if (rulesBtn) rulesBtn.classList.toggle('active', isRules);
+    if (!bodyEl) return;
+
+    const cards = isRules ? TRADING_RULES : GUIDE_CARDS;
+    bodyEl.innerHTML = cards.map(c => `
+      <div class="guide-item">
+        <strong>${c.title}</strong>
+        <p>${c.text}</p>
+      </div>
+    `).join('');
   }
 
   function setTradingMode(mode) {
@@ -162,6 +258,7 @@ const App = (() => {
     if (adminBtn) {
       adminBtn.style.background = st.isAdmin ? '#eab308' : '#1a2d66';
       adminBtn.style.color = st.isAdmin ? '#1a1000' : '#ffffff';
+      adminBtn.title = st.isAdmin ? 'Admin Active (Click to Exit Admin)' : 'Admin Login';
     }
   }
 
@@ -267,7 +364,7 @@ const App = (() => {
 
     if (side === 'BUY') {
       if (!MarketState.spendCash(totalVal)) {
-        alert('Insufficient virtual cash! Lower quantity or enable Admin Mode (👑).');
+        alert('Insufficient virtual cash! Lower quantity to place this order.');
         return;
       }
       const prev = st.holdings[stock.symbol] || { qty: 0, avgPrice: stock.price, mode: st.tradingMode };
@@ -375,6 +472,7 @@ const App = (() => {
   }
 
   function openModal(id) {
+    if (id === 'learnModal') switchLearnTab(activeLearnTab);
     document.getElementById(id).classList.add('open');
   }
 
@@ -386,7 +484,9 @@ const App = (() => {
 
   return {
     toggleSound,
-    toggleAdminMode,
+    handleAdminButtonClick,
+    submitAdminLogin,
+    switchLearnTab,
     setTradingMode,
     squareOffIntraday,
     switchPpfTab,
