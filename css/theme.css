@@ -218,7 +218,7 @@ body {
 .neg { color: var(--red-bright); }
 .flat { color: var(--text-muted); }
 
-/* MODALS */
+/* MODALS, TABS & ADMIN LOGIN */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -234,7 +234,7 @@ body {
 
 .modal-box {
   width: 100%;
-  max-width: 440px;
+  max-width: 450px;
   max-height: 84vh;
   overflow-y: auto;
   background: linear-gradient(180deg, #1a2d66, #0e193d);
@@ -263,22 +263,82 @@ body {
   cursor: pointer;
 }
 
+.modal-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.modal-tab {
+  background: #0d1838;
+  border: 1.5px solid #355096;
+  color: var(--text-muted);
+  padding: 7px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.modal-tab.active {
+  background: linear-gradient(180deg, var(--gold-light), var(--gold-main));
+  border-color: #fff;
+  color: #1c1200;
+  font-weight: 800;
+}
+
 .guide-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 9px;
   font-size: 12px;
 }
 
 .guide-item {
-  background: rgba(9, 16, 40, 0.8);
+  background: rgba(9, 16, 40, 0.85);
   border: 1px solid #2f498c;
   border-radius: 12px;
   padding: 10px;
+  line-height: 1.45;
 }
 
 .guide-item strong {
   display: block;
   color: var(--gold-light);
   margin-bottom: 3px;
+}
+
+.admin-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.admin-form input {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1.5px solid #355096;
+  background: #081029;
+  color: #fff;
+  font-family: 'Poppins', sans-serif;
+  font-size: 13px;
+}
+
+.login-error {
+  color: var(--red-bright);
+  font-size: 12px;
+  font-weight: 700;
+  min-height: 16px;
+}
+
+.btn-admin-submit {
+  background: linear-gradient(180deg, var(--gold-light), var(--gold-main));
+  border: none;
+  border-radius: 11px;
+  padding: 10px;
+  color: #1c1200;
+  font-weight: 800;
+  font-size: 13px;
+  cursor: pointer;
 }
