@@ -1,4 +1,4 @@
-const CACHE_NAME = 'crash-the-market-v1';
+const CACHE_NAME = 'crash-the-market-v3';
 const ASSETS = [
   './',
   './index.html',
