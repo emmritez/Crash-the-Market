@@ -1,0 +1,25 @@
+{
+  "name": "Crash the Market",
+  "short_name": "CrashMarket",
+  "description": "Virtual stock market & market crash learning game across Indian and global exchanges.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070c1c",
+  "theme_color": "#0b132b",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./favicon.svg",
+      "sizes": "64x64",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

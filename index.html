@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Crash the Market — Virtual Stock & Crash Simulator</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0b132b" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/terminal.css" />
+</head>
+<body>
+  <!-- TOP HEADER BAR -->
+  <header class="top-bar">
+    <div class="brand-left">
+      <span class="brand-badge">📉</span>
+      <div>
+        <div class="brand-title">CRASH THE MARKET</div>
+        <div id="sessionStatusText" class="brand-sub">DELIVERY MODE • LIVE SIM</div>
+      </div>
+    </div>
+
+    <div class="wallet-group">
+      <div class="wallet-pill">
+        <span>💼 Cash</span>
+        <strong id="hdrCash">₹1,00,000</strong>
+      </div>
+      <div class="wallet-pill net-pill">
+        <span>📊 Net</span>
+        <strong id="hdrNetWorth">₹1,00,000</strong>
+      </div>
+      <button class="icon-btn" id="btnAdminToggle" onclick="App.toggleAdminMode()" title="Admin Unlimited Money">👑</button>
+      <button class="icon-btn" id="btnSoundToggle" onclick="App.toggleSound()" title="Sound">🔊</button>
+      <button class="icon-btn" onclick="App.openModal('learnModal')" title="Market Guide">?</button>
+    </div>
+  </header>
+
+  <!-- BREAKING NEWS & CRASH TICKER -->
+  <div id="newsTickerBar" class="news-ticker">
+    <span class="ticker-tag" id="tickerBadge">LIVE FEED</span>
+    <marquee id="newsMarquee" scrollamount="4">
+      Welcome to Crash the Market! Watch global & Indian exchanges, spot market crashes early, and grow your virtual capital.
+    </marquee>
+    <button class="btn-mini-crash" onclick="MarketEngine.triggerCrashEvent()" title="Simulate Sudden Crash">⚡ Crash Test</button>
+  </div>
+
+  <!-- MAIN CONTAINER -->
+  <main class="app-shell">
+    <!-- EXCHANGE & SESSION BAR -->
+    <section class="toolbar-card">
+      <div class="exchange-tabs" id="exchangeTabs">
+        <button class="ex-btn active" data-ex="IN">🇮🇳 NSE / BSE</button>
+        <button class="ex-btn" data-ex="NASDAQ">🇺🇸 Nasdaq</button>
+        <button class="ex-btn" data-ex="NYSE">🗽 NYSE</button>
+        <button class="ex-btn" data-ex="SSE">🇨🇳 Shanghai</button>
+        <button class="ex-btn" data-ex="JPX">🇯🇵 JPX Tokyo</button>
+        <button class="ex-btn" data-ex="EURONEXT">🇪🇺 Euronext</button>
+      </div>
+
+      <div class="session-row">
+        <div class="mode-toggle">
+          <button id="btnModeDelivery" class="mode-pill active" onclick="App.setTradingMode('delivery')">📦 Delivery</button>
+          <button id="btnModeIntraday" class="mode-pill" onclick="App.setTradingMode('intraday')">⚡ Intraday</button>
+        </div>
+
+        <div class="intraday-controls" id="intradayControls">
+          <span id="intradayTimer" class="timer-chip">03:00</span>
+          <button class="btn-square-off" onclick="App.squareOffIntraday()">Square-Off All</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STOCK WATCHLIST -->
+    <section class="panel-card">
+      <div class="panel-hdr">
+        <h2 id="watchlistTitle">🇮🇳 India (NSE / BSE) Stocks</h2>
+        <span id="marketMoodChip" class="mood-chip mood-bull">BULLISH</span>
+      </div>
+      <div id="stockList" class="stock-list">
+        <!-- Populated by js/app.js -->
+      </div>
+    </section>
+
+    <!-- SELECTED STOCK CHART & PAST-PRESENT-FUTURE INSPECTOR -->
+    <section class="panel-card inspector-card" id="inspectorPanel">
+      <div class="inspector-top">
+        <div>
+          <div class="stock-heading">
+            <strong id="selStockSymbol">RELI-IN</strong>
+            <span id="selStockName" class="muted-text">Reliance Energy & Retail</span>
+          </div>
+          <div id="selStockMeta" class="stock-meta-line">IN • Energy • Volatility: 1.6%</div>
+        </div>
+        <div class="price-right">
+          <div id="selStockPrice" class="big-price">₹2,940.00</div>
+          <div id="selStockChange" class="pct-change pos">+1.38% vs Open</div>
+        </div>
+      </div>
+
+      <!-- Interactive SVG Price Chart -->
+      <div class="chart-box">
+        <svg id="priceChartSvg" viewBox="0 0 420 150" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="chartFillGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#38ef7d" stop-opacity="0.38" />
+              <stop offset="100%" stop-color="#38ef7d" stop-opacity="0.0" />
+            </linearGradient>
+          </defs>
+          <path id="chartAreaPath" fill="url(#chartFillGrad)" d="" />
+          <polyline id="chartLinePath" fill="none" stroke="#38ef7d" stroke-width="3" points="" />
+        </svg>
+      </div>
+
+      <!-- Past / Present / Future Learning Tabs -->
+      <div class="ppf-tabs">
+        <button class="ppf-tab active" data-ppf="past" onclick="App.switchPpfTab('past')">⏪ Past</button>
+        <button class="ppf-tab" data-ppf="present" onclick="App.switchPpfTab('present')">📍 Present</button>
+        <button class="ppf-tab" data-ppf="future" onclick="App.switchPpfTab('future')">🔮 Future Outlook</button>
+      </div>
+      <div id="ppfContentBox" class="ppf-box">
+        <!-- Populated by js/app.js -->
+      </div>
+
+      <!-- BUY / SELL ORDER TICKET -->
+      <div class="order-box">
+        <div class="order-inputs">
+          <div class="qty-wrap">
+            <label for="orderQtyInput">Qty (Shares)</label>
+            <div class="qty-stepper">
+              <button type="button" onclick="App.stepQty(-1)">−</button>
+              <input type="number" id="orderQtyInput" min="1" value="1" oninput="App.updateOrderEstimate()" />
+              <button type="button" onclick="App.stepQty(1)">+</button>
+            </div>
+          </div>
+          <div class="est-wrap">
+            <span class="muted-text">Est. Value</span>
+            <strong id="orderEstValue">₹2,940.00</strong>
+            <small id="orderHoldingsTag" class="muted-text">Held: 0</small>
+          </div>
+        </div>
+
+        <div class="order-actions">
+          <button class="btn-buy" onclick="App.placeOrder('BUY')">▲ BUY</button>
+          <button class="btn-sell" onclick="App.placeOrder('SELL')">▼ SELL</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PORTFOLIO HOLDINGS & LEARNING INSIGHT -->
+    <section class="panel-card">
+      <div class="panel-hdr">
+        <h2>💼 Your Portfolio & Positions</h2>
+        <span id="unrealizedPnlChip" class="pnl-chip flat">P&L: ₹0.00</span>
+      </div>
+      <div id="portfolioList" class="portfolio-list">
+        <div class="empty-note">No active positions yet. Buy a stock above to start trading!</div>
+      </div>
+
+      <div class="lesson-banner">
+        <strong>🎓 Market Wisdom:</strong>
+        <span id="marketWisdomText">Never put 100% of your capital into one volatile stock—diversification cushions sudden market crashes.</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- LEARN / GUIDE MODAL -->
+  <div id="learnModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-hdr">
+        <h2>🎓 How Crash the Market Works</h2>
+        <button class="close-btn" onclick="App.closeModal('learnModal')">✕</button>
+      </div>
+      <div class="guide-list">
+        <div class="guide-item">
+          <strong>1. Global & Indian Exchanges</strong>
+          <p>Switch between India (NSE/BSE), Nasdaq, NYSE, Shanghai, JPX Tokyo, and Euronext to see how different sectors react to news and volatility.</p>
+        </div>
+        <div class="guide-item">
+          <strong>2. Delivery vs. Intraday</strong>
+          <p><b>Delivery</b> lets you hold positions across ticks/sessions; <b>Intraday</b> runs a timed fast-paced session and auto/manual squares-off positions before session close.</p>
+        </div>
+        <div class="guide-item">
+          <strong>3. Past, Present & Future</strong>
+          <p>Inspect any stock's past crash/rally behavior, current live catalysts, and educational future scenarios (bull vs. crash case & key risks) before placing an order.</p>
+        </div>
+        <div class="guide-item">
+          <strong>4. Market Crashes & Admin Demo</strong>
+          <p>Sudden shocks can drop prices sharply. Use the <b>👑</b> button in the header anytime to switch Admin Unlimited Cash mode on or off for demos.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts in Dependency Order -->
+  <script src="js/state.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/market.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
