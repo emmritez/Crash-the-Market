@@ -342,3 +342,12 @@ body {
   font-size: 13px;
   cursor: pointer;
 }
+
+.brand-footer {
+  width: 100%;
+  max-width: 960px;
+  text-align: center;
+  padding: 12px 14px 20px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
