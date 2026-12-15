@@ -32,9 +32,9 @@
         <span>📊 Net</span>
         <strong id="hdrNetWorth">₹1,00,000</strong>
       </div>
-      <button class="icon-btn" id="btnAdminToggle" onclick="App.toggleAdminMode()" title="Admin Unlimited Money">👑</button>
+      <button class="icon-btn" id="btnAdminToggle" onclick="App.handleAdminButtonClick()" title="Admin Login / Toggle">👑</button>
       <button class="icon-btn" id="btnSoundToggle" onclick="App.toggleSound()" title="Sound">🔊</button>
-      <button class="icon-btn" onclick="App.openModal('learnModal')" title="Market Guide">?</button>
+      <button class="icon-btn" onclick="App.openModal('learnModal')" title="Rules & Market Guide">?</button>
     </div>
   </header>
 
@@ -166,31 +166,39 @@
     </section>
   </main>
 
-  <!-- LEARN / GUIDE MODAL -->
+  <!-- LEARN & RULES MODAL -->
   <div id="learnModal" class="modal-backdrop">
     <div class="modal-box">
       <div class="modal-hdr">
-        <h2>🎓 How Crash the Market Works</h2>
+        <h2>🎓 Guide & Trading Rules</h2>
         <button class="close-btn" onclick="App.closeModal('learnModal')">✕</button>
       </div>
-      <div class="guide-list">
-        <div class="guide-item">
-          <strong>1. Global & Indian Exchanges</strong>
-          <p>Switch between India (NSE/BSE), Nasdaq, NYSE, Shanghai, JPX Tokyo, and Euronext to see how different sectors react to news and volatility.</p>
-        </div>
-        <div class="guide-item">
-          <strong>2. Delivery vs. Intraday</strong>
-          <p><b>Delivery</b> lets you hold positions across ticks/sessions; <b>Intraday</b> runs a timed fast-paced session and auto/manual squares-off positions before session close.</p>
-        </div>
-        <div class="guide-item">
-          <strong>3. Past, Present & Future</strong>
-          <p>Inspect any stock's past crash/rally behavior, current live catalysts, and educational future scenarios (bull vs. crash case & key risks) before placing an order.</p>
-        </div>
-        <div class="guide-item">
-          <strong>4. Market Crashes & Admin Demo</strong>
-          <p>Sudden shocks can drop prices sharply. Use the <b>👑</b> button in the header anytime to switch Admin Unlimited Cash mode on or off for demos.</p>
-        </div>
+
+      <div class="modal-tabs">
+        <button id="tabGuide" class="modal-tab active" onclick="App.switchLearnTab('guide')">📘 Guide</button>
+        <button id="tabTradingRules" class="modal-tab" onclick="App.switchLearnTab('rules')">📜 Rules</button>
       </div>
+
+      <div id="learnTabBody" class="guide-list"></div>
+    </div>
+  </div>
+
+  <!-- ADMIN LOGIN MODAL -->
+  <div id="adminLoginModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-hdr">
+        <h2>👑 Admin Demo Access</h2>
+        <button class="close-btn" onclick="App.closeModal('adminLoginModal')">✕</button>
+      </div>
+      <p class="muted-text" style="margin-bottom:10px;">
+        Enter Admin ID & Password to unlock Unlimited Virtual Cash for demonstration.
+      </p>
+      <form class="admin-form" onsubmit="App.submitAdminLogin(event)">
+        <input type="text" id="adminIdInput" placeholder="Admin ID" autocomplete="off" required />
+        <input type="password" id="adminPassInput" placeholder="Password" required />
+        <div id="adminLoginError" class="login-error"></div>
+        <button type="submit" class="btn-admin-submit">UNLOCK ADMIN MODE</button>
+      </form>
     </div>
   </div>
 
