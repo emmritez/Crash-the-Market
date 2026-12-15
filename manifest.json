@@ -1,7 +1,7 @@
 {
-  "name": "Crash the Market",
+  "name": "Crash the Market — EmmRitez",
   "short_name": "CrashMarket",
-  "description": "Virtual stock market & market crash learning game across Indian and global exchanges.",
+  "description": "Virtual stock market & market crash learning game by EmmRitez.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
